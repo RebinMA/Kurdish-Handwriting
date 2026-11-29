@@ -1,0 +1,320 @@
+[
+  {
+    "class": "01",
+    "index": 0,
+    "letter": "ـئ",
+    "name": "yeh with hamza above",
+    "codepoints": [
+      "U+0640",
+      "U+0626"
+    ]
+  },
+  {
+    "class": "02",
+    "index": 1,
+    "letter": "ا",
+    "name": "alef",
+    "codepoints": [
+      "U+0627"
+    ]
+  },
+  {
+    "class": "03",
+    "index": 2,
+    "letter": "ب",
+    "name": "beh",
+    "codepoints": [
+      "U+0628"
+    ]
+  },
+  {
+    "class": "04",
+    "index": 3,
+    "letter": "پ",
+    "name": "peh",
+    "codepoints": [
+      "U+067E"
+    ]
+  },
+  {
+    "class": "05",
+    "index": 4,
+    "letter": "ت",
+    "name": "teh",
+    "codepoints": [
+      "U+062A"
+    ]
+  },
+  {
+    "class": "06",
+    "index": 5,
+    "letter": "ج",
+    "name": "jeem",
+    "codepoints": [
+      "U+062C"
+    ]
+  },
+  {
+    "class": "07",
+    "index": 6,
+    "letter": "چ",
+    "name": "tcheh",
+    "codepoints": [
+      "U+0686"
+    ]
+  },
+  {
+    "class": "08",
+    "index": 7,
+    "letter": "ح",
+    "name": "hah",
+    "codepoints": [
+      "U+062D"
+    ]
+  },
+  {
+    "class": "09",
+    "index": 8,
+    "letter": "خ",
+    "name": "khah",
+    "codepoints": [
+      "U+062E"
+    ]
+  },
+  {
+    "class": "10",
+    "index": 9,
+    "letter": "د",
+    "name": "dal",
+    "codepoints": [
+      "U+062F"
+    ]
+  },
+  {
+    "class": "11",
+    "index": 10,
+    "letter": "ر",
+    "name": "reh",
+    "codepoints": [
+      "U+0631"
+    ]
+  },
+  {
+    "class": "12",
+    "index": 11,
+    "letter": "ڕ",
+    "name": "reh with small v below",
+    "codepoints": [
+      "U+0695"
+    ]
+  },
+  {
+    "class": "13",
+    "index": 12,
+    "letter": "ز",
+    "name": "zain",
+    "codepoints": [
+      "U+0632"
+    ]
+  },
+  {
+    "class": "14",
+    "index": 13,
+    "letter": "ژ",
+    "name": "jeh",
+    "codepoints": [
+      "U+0698"
+    ]
+  },
+  {
+    "class": "15",
+    "index": 14,
+    "letter": "س",
+    "name": "seen",
+    "codepoints": [
+      "U+0633"
+    ]
+  },
+  {
+    "class": "16",
+    "index": 15,
+    "letter": "ش",
+    "name": "sheen",
+    "codepoints": [
+      "U+0634"
+    ]
+  },
+  {
+    "class": "17",
+    "index": 16,
+    "letter": "ع",
+    "name": "ain",
+    "codepoints": [
+      "U+0639"
+    ]
+  },
+  {
+    "class": "18",
+    "index": 17,
+    "letter": "غ",
+    "name": "ghain",
+    "codepoints": [
+      "U+063A"
+    ]
+  },
+  {
+    "class": "19",
+    "index": 18,
+    "letter": "ف",
+    "name": "feh",
+    "codepoints": [
+      "U+0641"
+    ]
+  },
+  {
+    "class": "20",
+    "index": 19,
+    "letter": "ڤ",
+    "name": "veh",
+    "codepoints": [
+      "U+06A4"
+    ]
+  },
+  {
+    "class": "21",
+    "index": 20,
+    "letter": "ق",
+    "name": "qaf",
+    "codepoints": [
+      "U+0642"
+    ]
+  },
+  {
+    "class": "22",
+    "index": 21,
+    "letter": "ک",
+    "name": "keheh",
+    "codepoints": [
+      "U+06A9"
+    ]
+  },
+  {
+    "class": "23",
+    "index": 22,
+    "letter": "ك",
+    "name": "kaf",
+    "codepoints": [
+      "U+0643"
+    ]
+  },
+  {
+    "class": "24",
+    "index": 23,
+    "letter": "گ",
+    "name": "gaf",
+    "codepoints": [
+      "U+06AF"
+    ]
+  },
+  {
+    "class": "25",
+    "index": 24,
+    "letter": "ل",
+    "name": "lam",
+    "codepoints": [
+      "U+0644"
+    ]
+  },
+  {
+    "class": "26",
+    "index": 25,
+    "letter": "ڵ",
+    "name": "lam with small v",
+    "codepoints": [
+      "U+06B5"
+    ]
+  },
+  {
+    "class": "27",
+    "index": 26,
+    "letter": "م",
+    "name": "meem",
+    "codepoints": [
+      "U+0645"
+    ]
+  },
+  {
+    "class": "28",
+    "index": 27,
+    "letter": "ن",
+    "name": "noon",
+    "codepoints": [
+      "U+0646"
+    ]
+  },
+  {
+    "class": "29",
+    "index": 28,
+    "letter": "ـه",
+    "name": "heh",
+    "codepoints": [
+      "U+0640",
+      "U+0647"
+    ]
+  },
+  {
+    "class": "30",
+    "index": 29,
+    "letter": "ە",
+    "name": "ae",
+    "codepoints": [
+      "U+06D5"
+    ]
+  },
+  {
+    "class": "31",
+    "index": 30,
+    "letter": "و",
+    "name": "waw",
+    "codepoints": [
+      "U+0648"
+    ]
+  },
+  {
+    "class": "32",
+    "index": 31,
+    "letter": "ۆ",
+    "name": "oe",
+    "codepoints": [
+      "U+06C6"
+    ]
+  },
+  {
+    "class": "33",
+    "index": 32,
+    "letter": "وو",
+    "name": "waw + waw",
+    "codepoints": [
+      "U+0648",
+      "U+0648"
+    ]
+  },
+  {
+    "class": "34",
+    "index": 33,
+    "letter": "ی",
+    "name": "farsi yeh",
+    "codepoints": [
+      "U+06CC"
+    ]
+  },
+  {
+    "class": "35",
+    "index": 34,
+    "letter": "ێ",
+    "name": "yeh with small v",
+    "codepoints": [
+      "U+06CE"
+    ]
+  }
+]

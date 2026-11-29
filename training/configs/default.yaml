@@ -1,0 +1,58 @@
+seed: 1234
+
+data:
+  # Dataset root containing the class folders 01..35. KHCR_DATA_DIR overrides it;
+  # when both are empty, training/data/KHCR is used (python -m khcr.data download).
+  dir: null
+
+split:
+  # Writer-group split by form set. Sets 09 and 10 hold no images of classes
+  # 22 (ک) and 29 (ـه), so the test sets are 03 and 08, which contain all 35 classes.
+  train_sets: ["02", "04", "05", "06", "07", "09", "10"]
+  val_sets: ["01"]
+  test_sets: ["03", "08"]
+  random:
+    # Stratified random split, only to compare with the published 96% (not writer-independent).
+    test_fraction: 0.2
+    val_fraction: 0.1
+
+preprocess:
+  size: 64
+  binarize: true
+  margin_ratio: 0.10
+  border_ratio: 0.02
+  polarity_threshold: 128
+  min_ink_ratio: 0.01
+  min_contrast: 64.0
+  max_side: 1024
+  edge_component_ratio: 0.10
+
+model:
+  filters: [32, 64, 128, 192]
+  dropout: 0.3
+
+train:
+  batch_size: 128
+  epochs: 60
+  learning_rate: 0.002
+  warmup_epochs: 2
+  warmup_start_factor: 0.1
+  min_lr_factor: 0.01
+  weight_decay: 0.0001
+  label_smoothing: 0.1
+  early_stopping_patience: 10
+  class_weight: balanced
+
+augment:
+  rotation_deg: 10.0
+  shift: 0.08
+  zoom_min: 0.9
+  zoom_max: 1.1
+  shear_deg: 8.0
+  elastic_px: 1.5
+  elastic_grid: 6
+  thickness_probs: [0.15, 0.45, 0.25, 0.15]
+  blur_prob: 0.3
+  blur_sigma: [0.3, 1.0]
+  noise_prob: 0.5
+  noise_std_max: 0.06
