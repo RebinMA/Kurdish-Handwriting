@@ -31,15 +31,16 @@ it('precaches the built demo assets and the ONNX Runtime WASM file', function ()
 })->skip(fn () => ! is_file(public_path('build/manifest.json')), 'Frontend assets are not built.');
 
 it('changes the model URL and cache name when the model file changes', function () {
-    $model = public_path('models/khcr-v2.onnx');
-    $original = (string) file_get_contents($model);
-    $before = $this->get(route('service-worker'))->getContent();
+    $copy = tempnam(sys_get_temp_dir(), 'khcr-model');
+    file_put_contents($copy, 'model bytes, version 1');
+    config(['hcr.model_path' => $copy]);
 
     try {
-        file_put_contents($model, $original.'changed');
+        $before = $this->get(route('service-worker'))->getContent();
+        file_put_contents($copy, 'model bytes, version 2');
 
         expect($this->get(route('service-worker'))->getContent())->not->toBe($before);
     } finally {
-        file_put_contents($model, $original);
+        unlink($copy);
     }
 });

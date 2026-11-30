@@ -51,6 +51,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Server Mode
+    |--------------------------------------------------------------------------
+    |
+    | Off: the demo runs the model only in the browser, and /demo/classify
+    | answers 404. On: the demo also offers "Server" mode.
+    |
+    */
+
+    'server_mode' => (bool) env('HCR_SERVER_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Uploads and Rate Limits
     |--------------------------------------------------------------------------
     |

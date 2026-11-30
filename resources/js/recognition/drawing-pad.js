@@ -1,22 +1,32 @@
 /**
  * A square drawing canvas: white background, dark round-cap strokes, undo and clear.
- * Mouse, touch and pen all arrive as Pointer Events.
+ *
+ * Mouse, touch and pen all arrive as Pointer Events. One pointer draws at a time,
+ * so a second finger or a resting palm can't start a stroke; while a pen is in
+ * use, touch input is ignored (palm rejection). Stroke width is constant, like
+ * the pen strokes the model was trained on.
  */
+const PALM_REJECTION_MS = 1500;
+
 export class DrawingPad {
-    constructor(canvas, { lineWidth = 18, color = '#111111', onStrokeEnd = () => {}, onChange = () => {} } = {}) {
+    constructor(canvas, { lineWidth = 18, color = '#111111', onStrokeStart = () => {}, onStrokeEnd = () => {}, onChange = () => {} } = {}) {
         this.canvas = canvas;
         this.context = canvas.getContext('2d', { willReadFrequently: true });
         this.lineWidth = lineWidth;
         this.color = color;
+        this.onStrokeStart = onStrokeStart;
         this.onStrokeEnd = onStrokeEnd;
         this.onChange = onChange;
         this.strokes = [];
         this.current = null;
+        this.activePointer = null;
+        this.lastPenAt = -Infinity;
 
         canvas.addEventListener('pointerdown', (event) => this.start(event));
         canvas.addEventListener('pointermove', (event) => this.move(event));
         canvas.addEventListener('pointerup', (event) => this.end(event));
         canvas.addEventListener('pointercancel', (event) => this.end(event));
+        canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
         this.redraw();
     }
@@ -37,6 +47,8 @@ export class DrawingPad {
 
     clear() {
         this.strokes = [];
+        this.current = null;
+        this.activePointer = null;
         this.redraw();
         this.onChange();
     }
@@ -60,25 +72,51 @@ export class DrawingPad {
         ];
     }
 
+    accepts(event) {
+        if (this.activePointer !== null) {
+            return false;
+        }
+
+        if (event.pointerType === 'mouse') {
+            return event.button === 0;
+        }
+
+        if (event.pointerType === 'pen') {
+            this.lastPenAt = event.timeStamp;
+
+            return true;
+        }
+
+        return event.timeStamp - this.lastPenAt > PALM_REJECTION_MS && event.isPrimary;
+    }
+
     start(event) {
-        if (event.button !== 0 && event.pointerType === 'mouse') {
+        if (!this.accepts(event)) {
             return;
         }
 
         event.preventDefault();
         this.canvas.setPointerCapture(event.pointerId);
+        this.activePointer = event.pointerId;
         this.current = { width: this.lineWidth, points: [this.point(event)] };
         this.strokes.push(this.current);
         this.drawStroke(this.current);
+        this.onStrokeStart();
         this.onChange();
     }
 
     move(event) {
-        if (!this.current) {
+        if (event.pointerId !== this.activePointer || !this.current) {
             return;
         }
 
-        const events = event.getCoalescedEvents ? event.getCoalescedEvents() : [event];
+        event.preventDefault();
+
+        if (event.pointerType === 'pen') {
+            this.lastPenAt = event.timeStamp;
+        }
+
+        const events = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
 
         for (const coalesced of events.length ? events : [event]) {
             this.current.points.push(this.point(coalesced));
@@ -88,7 +126,7 @@ export class DrawingPad {
     }
 
     end(event) {
-        if (!this.current) {
+        if (event.pointerId !== this.activePointer) {
             return;
         }
 
@@ -96,6 +134,7 @@ export class DrawingPad {
             this.canvas.releasePointerCapture(event.pointerId);
         }
 
+        this.activePointer = null;
         this.current = null;
         this.onStrokeEnd();
     }

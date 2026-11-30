@@ -18,6 +18,8 @@ export default defineConfig({
         command: `php -d ffi.enable=1 -d memory_limit=256M -S 127.0.0.1:${port} ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`,
         cwd: 'public',
         stdout: 'ignore',
+        // Server mode is hidden by default; turn it on so both modes are tested.
+        env: { ...process.env, HCR_SERVER_MODE: 'true' },
         url: `http://127.0.0.1:${port}/up`,
         reuseExistingServer: false,
         timeout: 30_000,

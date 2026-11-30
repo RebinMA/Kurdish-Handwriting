@@ -20,15 +20,45 @@ function enforceCsrf(): void
 }
 
 describe('show', function () {
-    it('renders the demo page', function () {
+    it('renders the demo page with both tabs', function () {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('dir="rtl" lang="ckb"', escape: false)
+            ->assertSee('One letter')
+            ->assertSee('Write text')
             ->assertSee('Drawings are not stored');
+    });
+
+    it('hides server mode by default', function () {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-server-mode="false"', escape: false)
+            ->assertDontSee('name="mode"', escape: false)
+            ->assertSee('Runs entirely in your browser');
+    });
+
+    it('offers server mode when it is enabled', function () {
+        config(['hcr.server_mode' => true]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-server-mode="true"', escape: false)
+            ->assertSee('id="mode-server"', escape: false);
     });
 });
 
+it('answers 404 on the demo endpoint when server mode is off', function () {
+    fakeClassifier();
+
+    $this->postJson(route('demo.classify'), ['file' => UploadedFile::fake()->image('drawing.png', 280, 280)])
+        ->assertNotFound();
+});
+
 describe('classify', function () {
+    beforeEach(function () {
+        config(['hcr.server_mode' => true]);
+    });
+
     it('classifies a drawing without authentication, even with the API switched off', function () {
         config(['hcr.api_enabled' => false]);
         fakeClassifier();

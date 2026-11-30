@@ -20,6 +20,7 @@ class DemoController extends Controller
         $version = (string) config('hcr.model_version');
 
         return view('demo', [
+            'serverModeEnabled' => (bool) config('hcr.server_mode'),
             'maxUploadKb' => (int) config('hcr.max_upload_kb'),
             'modelVersion' => $version,
             'modelUrl' => self::publicModelUrl('hcr.model_path', $version),
@@ -34,6 +35,8 @@ class DemoController extends Controller
      */
     public function classify(ClassifyImageRequest $request, CharacterClassifier $classifier): ClassificationResultResource
     {
+        abort_unless(config('hcr.server_mode'), 404);
+
         return new ClassificationResultResource(
             $classifier->classify((string) $request->file('file')?->getRealPath(), $request->topK()),
         );
