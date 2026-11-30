@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\DemoController;
+use App\Http\Controllers\ServiceWorkerController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', [DemoController::class, 'show'])->name('home');
+Route::post('demo/classify', [DemoController::class, 'classify'])->name('demo.classify');
+Route::get('sw.js', ServiceWorkerController::class)->name('service-worker');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
