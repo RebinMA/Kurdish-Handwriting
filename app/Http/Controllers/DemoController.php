@@ -27,6 +27,8 @@ class DemoController extends Controller
             'labelsUrl' => self::publicModelUrl('hcr.labels_path', $version),
             'preprocessUrl' => self::publicModelUrl('hcr.preprocess_path', $version),
             'githubUrl' => config('hcr.github_url'),
+            'canonicalUrl' => SeoController::absoluteUrl(),
+            'shareImageUrl' => SeoController::absoluteUrl('og-image.png'),
         ]);
     }
 

@@ -1,6 +1,33 @@
 @php
     $pageTitle = 'Kurdish Handwriting Recognition | ناسینەوەی پیتی دەستنووسی کوردی';
-    $pageDescription = 'Write Central Kurdish (Sorani) letters by hand, with a finger, pen or mouse, and turn them into text. A CNN trained on 40,000 handwritten characters runs in your browser, offline.';
+    $pageDescription = 'Write Central Kurdish (Sorani) letters with your finger, a pen or the mouse and turn them into text. Free, private and offline: the model runs in your browser.';
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebApplication',
+        'name' => 'Kurdish Handwriting Recognition',
+        'alternateName' => ['ناسینەوەی پیتی دەستنووسی کوردی', 'Sorani handwriting recognition'],
+        'url' => $canonicalUrl,
+        'description' => $pageDescription,
+        'applicationCategory' => 'UtilitiesApplication',
+        'operatingSystem' => 'Any',
+        'browserRequirements' => 'Requires JavaScript and WebAssembly',
+        'inLanguage' => ['ckb', 'en'],
+        'isAccessibleForFree' => true,
+        'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+        'image' => $shareImageUrl,
+        'author' => ['@type' => 'Person', 'name' => 'Rebin', 'url' => 'https://github.com/RebinMA'],
+        'isBasedOn' => [
+            '@type' => 'Dataset',
+            'name' => 'An extensive dataset of handwritten central Kurdish isolated characters',
+            'url' => 'https://doi.org/10.17632/f8z9jts5nb.3',
+            'license' => 'https://creativecommons.org/licenses/by/4.0/',
+        ],
+        'citation' => [
+            '@type' => 'ScholarlyArticle',
+            'name' => 'An extensive dataset of handwritten central Kurdish isolated characters',
+            'url' => 'https://doi.org/10.1016/j.dib.2021.107479',
+        ],
+    ];
     $linkClass = 'underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100';
     $buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-800';
     $tabClass = 'min-h-11 rounded-lg px-3 font-medium aria-selected:bg-white aria-selected:shadow-sm dark:aria-selected:bg-zinc-950';
@@ -14,6 +41,26 @@
 
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $pageDescription }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Kurdish Handwriting Recognition">
+        <meta property="og:title" content="{{ $pageTitle }}">
+        <meta property="og:description" content="{{ $pageDescription }}">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
+        <meta property="og:image" content="{{ $shareImageUrl }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Kurdish handwriting recognition: ناسینەوەی پیتی دەستنووسی کوردی">
+        <meta property="og:locale" content="en_US">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $pageTitle }}">
+        <meta name="twitter:description" content="{{ $pageDescription }}">
+        <meta name="twitter:image" content="{{ $shareImageUrl }}">
+
+        <script type="application/ld+json">@json($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)</script>
+
         <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
         <link rel="manifest" href="/site.webmanifest">
@@ -21,7 +68,7 @@
         <link rel="apple-touch-icon" href="/icon-192.png">
 
         @fonts
-        @vite(['resources/css/app.css', 'resources/js/demo.js'])
+        @vite(['resources/css/demo.css', 'resources/js/demo.js'])
     </head>
     <body class="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
         <main id="demo" class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10 sm:py-16"
@@ -163,6 +210,38 @@
                     by 390 people at universities in Erbil. It reads one isolated letter at a time, and writing with a finger
                     or a mouse looks different from pen on paper, so expect some mistakes.
                 </p>
+                <p class="leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    For printed text, try <a href="https://ocr.rebin.info" class="font-medium underline underline-offset-2">Kurdish OCR</a>,
+                    a free tool that turns photos, scans and screenshots of Sorani Kurdish text into editable Unicode text.
+                </p>
+                <p class="font-naskh text-xl leading-loose text-zinc-700 dark:text-zinc-300" dir="rtl" lang="ckb">
+                    ئەم ئامرازە پیتە دەستنووسەکانی کوردیی سۆرانی دەناسێتەوە. بە پەنجە، قەڵەم یان ماوس پیتێک بنووسە،
+                    یان لە بەشی «Write text» پیت بە پیت بنووسە و دەقەکە کۆپی بکە. هەموو شتێک لە وێبگەڕەکەتدا ڕوودەدات:
+                    دەستنووسەکەت بۆ هیچ شوێنێک نانێردرێت، و بێ ئینتەرنێتیش کاردەکات.
+                </p>
+            </section>
+
+            <section aria-labelledby="faq-heading" class="space-y-4">
+                <h2 id="faq-heading" class="text-xl font-semibold">Frequently asked questions</h2>
+                <div class="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+                    @foreach ([
+                        'Which letters does it recognise?' => 'The 35 letter classes of the KHCR dataset: the Central Kurdish (Sorani) alphabet, plus the older Arabic ك, which Kurdish has replaced with ک.',
+                        'Does my handwriting leave my device?' => 'No. The model runs in your browser, so your drawings are never uploaded or stored.',
+                        'Does it work offline? Can I install it?' => 'Yes. After you write your first letter, the page and the model are saved on your device, and the demo keeps working without internet. You can also install it as an app from your browser.',
+                        'Can it read whole words or pages?' => 'Not yet. It recognises one isolated letter at a time; in Write text you build words letter by letter. Handwritten words and full pages are on the roadmap.',
+                        'How accurate is it?' => 'The model is evaluated on writers it never saw during training. The current results are in the model card on GitHub.',
+                    ] as $question => $answer)
+                        <details class="group p-4 sm:px-5">
+                            <summary class="cursor-pointer list-none font-medium marker:hidden">
+                                <span class="flex min-h-11 items-center justify-between gap-4">
+                                    {{ $question }}
+                                    <span class="text-zinc-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+                                </span>
+                            </summary>
+                            <p class="mt-2 leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $answer }}</p>
+                        </details>
+                    @endforeach
+                </div>
             </section>
         </main>
 
@@ -183,6 +262,7 @@
                     <a href="{{ $githubUrl }}" class="{{ $linkClass }}" rel="noopener">Source on GitHub</a> ·
                 @endif
                 Made by <a href="https://github.com/RebinMA" class="{{ $linkClass }}" rel="noopener">Rebin</a> ·
+                Also by Rebin: <a href="https://ocr.rebin.info" class="{{ $linkClass }}">Kurdish OCR</a> ·
                 Code licensed under Apache-2.0 · Dataset CC BY 4.0
             </p>
         </footer>

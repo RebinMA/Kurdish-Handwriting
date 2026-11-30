@@ -26,6 +26,7 @@ it('precaches the built demo assets and the ONNX Runtime WASM file', function ()
     $content = $this->get(route('service-worker'))->getContent();
 
     expect($content)->toContain('/build/assets/demo-')
+        ->toContain('/build/assets/on-device-')
         ->toContain('/build/assets/ort-wasm-simd-threaded-')
         ->toContain('.woff2');
 })->skip(fn () => ! is_file(public_path('build/manifest.json')), 'Frontend assets are not built.');

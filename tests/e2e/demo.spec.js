@@ -33,9 +33,9 @@ test('on-device mode: draw a stroke and get a prediction', async ({ page }) => {
     await page.goto('/');
     await page.locator('#demo[data-ready]').waitFor();
     await page.locator('label:has(#mode-on-device)').click();
-    await expect(page.locator('#device-ready')).toBeVisible({ timeout: 30_000 });
 
     await drawLetter(page);
+    await expect(page.locator('#device-ready')).toBeVisible({ timeout: 30_000 });
 
     await expectPrediction(page, 'On-device');
 });
@@ -54,9 +54,14 @@ test('both modes give the same top letter for the same drawing', async ({ page }
     await expect(page.locator('#top-letter')).toHaveText(serverLetter);
 });
 
-test('offline after the first load: on-device mode still works', async ({ page, context }) => {
+test('offline after first use: on-device mode still works', async ({ page, context }) => {
     await page.goto('/');
     await page.locator('#demo[data-ready]').waitFor();
+
+    // The model and the service worker load on first use: write one letter.
+    await page.locator('label:has(#mode-on-device)').click();
+    await drawLetter(page);
+    await expectPrediction(page, 'On-device');
 
     // Wait until the service worker controls the page and has precached the model.
     await page.evaluate(() => navigator.serviceWorker.ready);

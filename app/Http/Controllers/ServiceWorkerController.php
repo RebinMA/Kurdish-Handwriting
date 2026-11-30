@@ -44,7 +44,8 @@ class ServiceWorkerController extends Controller
     }
 
     /**
-     * The built CSS, JS, WASM and font files the demo page needs, from the Vite manifests.
+     * The built CSS, JS, WASM and font files the demo page needs, from the Vite manifests,
+     * including chunks that are imported dynamically.
      *
      * @return list<string>
      */
@@ -56,10 +57,10 @@ class ServiceWorkerController extends Controller
             return [];
         }
 
-        /** @var array<string, array{file: string, css?: list<string>, assets?: list<string>, imports?: list<string>}> $manifest */
+        /** @var array<string, array{file: string, css?: list<string>, assets?: list<string>, imports?: list<string>, dynamicImports?: list<string>}> $manifest */
         $manifest = json_decode((string) file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR);
         $files = [];
-        $pending = ['resources/js/demo.js', 'resources/css/app.css'];
+        $pending = ['resources/js/demo.js', 'resources/css/demo.css'];
 
         while (($key = array_pop($pending)) !== null) {
             $chunk = $manifest[$key] ?? null;
@@ -69,7 +70,8 @@ class ServiceWorkerController extends Controller
             }
 
             array_push($files, $chunk['file'], ...($chunk['css'] ?? []), ...($chunk['assets'] ?? []));
-            array_push($pending, ...($chunk['imports'] ?? []));
+            // Dynamic imports too: the on-device engine and its WASM file load on first use.
+            array_push($pending, ...($chunk['imports'] ?? []), ...($chunk['dynamicImports'] ?? []));
         }
 
         $urls = array_map(fn (string $file): string => '/build/'.$file, $files);

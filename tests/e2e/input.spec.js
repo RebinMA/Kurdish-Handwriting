@@ -13,8 +13,8 @@ async function canvasPoints(page, stroke = STROKE) {
 async function openOnDevice(page) {
     await page.goto('/');
     await page.locator('#demo[data-ready]').waitFor();
+    // The model loads on the first stroke.
     await page.locator('label:has(#mode-on-device)').click();
-    await expect(page.locator('#device-ready')).toBeVisible({ timeout: 30_000 });
 }
 
 async function drawWithMouse(page, stroke = STROKE) {
@@ -112,4 +112,23 @@ test('write text letter by letter, fix a letter with a suggestion, add a space',
 
     await page.locator('#backspace').click();
     await expect(page.locator('#text')).toHaveValue(new RegExp(`^${replaced} .*`, 'u'));
+});
+
+test('nothing heavy loads until the first stroke', async ({ page }) => {
+    const heavy = [];
+    page.on('request', (request) => {
+        if (/\.onnx|\.wasm|on-device-/.test(request.url())) {
+            heavy.push(request.url());
+        }
+    });
+
+    await page.goto('/');
+    await page.locator('#demo[data-ready]').waitFor();
+    await page.waitForLoadState('networkidle');
+    expect(heavy).toEqual([]);
+
+    await drawWithMouse(page);
+    await expect(page.locator('#result')).toBeVisible();
+    expect(heavy.some((url) => url.includes('.onnx'))).toBe(true);
+    expect(heavy.some((url) => url.includes('.wasm'))).toBe(true);
 });

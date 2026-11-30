@@ -9,7 +9,6 @@
  * is only offered when the page enables it.
  */
 import { DrawingPad } from './recognition/drawing-pad.js';
-import { OnDeviceEngine } from './recognition/on-device.js';
 import { TextComposer } from './recognition/text-composer.js';
 
 const root = document.getElementById('demo');
@@ -22,12 +21,38 @@ const settings = {
     csrfToken: document.querySelector('meta[name="csrf-token"]').content,
 };
 
-const engine = new OnDeviceEngine({
-    modelUrl: root.dataset.modelUrl,
-    labelsUrl: root.dataset.labelsUrl,
-    preprocessUrl: root.dataset.preprocessUrl,
-    modelVersion: root.dataset.modelVersion,
-});
+/*
+ * Nothing heavy loads with the page: onnxruntime-web, the model and its WASM
+ * file are fetched on first use (the first pen-down, an upload, or choosing
+ * on-device mode). The service worker is registered after that, so offline
+ * support starts once the model is on the device.
+ */
+let enginePromise = null;
+
+function getEngine() {
+    enginePromise ??= import('./recognition/on-device.js').then(
+        ({ OnDeviceEngine }) =>
+            new OnDeviceEngine({
+                modelUrl: root.dataset.modelUrl,
+                labelsUrl: root.dataset.labelsUrl,
+                preprocessUrl: root.dataset.preprocessUrl,
+                modelVersion: root.dataset.modelVersion,
+            }),
+    );
+
+    return enginePromise;
+}
+
+let serviceWorkerRegistered = false;
+
+function registerServiceWorker() {
+    if (serviceWorkerRegistered || !('serviceWorker' in navigator) || !import.meta.env.PROD) {
+        return;
+    }
+
+    serviceWorkerRegistered = true;
+    navigator.serviceWorker.register(root.dataset.serviceWorkerUrl).catch(() => {});
+}
 
 const LETTER_DELAY_MS = 400; // "One letter": classify this long after the last stroke
 const WRITE_DELAY_MS = 900; // "Write text": commit the letter this long after the last stroke
@@ -42,7 +67,13 @@ const composer = new TextComposer();
 
 const pad = new DrawingPad($('pad'), {
     lineWidth: Number($('stroke-width').value),
-    onStrokeStart: () => cancelTimer(),
+    onStrokeStart: () => {
+        cancelTimer();
+
+        if (mode === 'on-device') {
+            prepareOnDevice();
+        }
+    },
     onStrokeEnd: () => (tab === 'write' ? scheduleCommit() : scheduleClassify()),
     onChange: () => {
         clearUpload();
@@ -99,7 +130,7 @@ function setTab(next) {
 
 /* ----- Where the model runs ----- */
 
-function setMode(next) {
+function setMode(next, { load = true } = {}) {
     if (next === 'server' && (!serverModeEnabled || !navigator.onLine)) {
         next = 'on-device';
     }
@@ -111,7 +142,7 @@ function setMode(next) {
         input.checked = input.value === mode;
     }
 
-    if (mode === 'on-device') {
+    if (mode === 'on-device' && load) {
         prepareOnDevice();
     }
 }
@@ -149,11 +180,12 @@ function prepareOnDevice() {
             : `Downloading the model: ${percent}% of ${(total / 1e6).toFixed(1)} MB`;
     };
 
-    return engine
-        .load(showProgress)
+    return getEngine()
+        .then((engine) => engine.load(showProgress))
         .then(() => {
             progress.classList.add('hidden');
             $('device-ready').classList.remove('hidden');
+            registerServiceWorker();
         })
         .catch((error) => {
             progress.classList.add('hidden');
@@ -244,7 +276,7 @@ async function predictOnDevice() {
     await prepareOnDevice();
     const imageData = upload ? await imageDataFromFile(upload.file) : pad.imageData();
 
-    return engine.classify(imageData.data, imageData.width, imageData.height, 3);
+    return (await getEngine()).classify(imageData.data, imageData.width, imageData.height, 3);
 }
 
 function predict() {
@@ -473,13 +505,13 @@ $('copy-text').addEventListener('click', async () => {
 window.addEventListener('online', updateOnlineState);
 window.addEventListener('offline', updateOnlineState);
 
-// Offline support: precache the page, assets and model (production builds only).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    navigator.serviceWorker.register(root.dataset.serviceWorkerUrl).catch(() => {});
+// A returning visitor whose model is already cached keeps the service worker up to date.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    registerServiceWorker();
 }
 
 updateOnlineState();
-setMode(mode);
+setMode(mode, { load: false });
 setTab(tab);
 updateButtons();
 root.dataset.ready = '';
