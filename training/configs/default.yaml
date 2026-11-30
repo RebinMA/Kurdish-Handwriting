@@ -17,8 +17,9 @@ split:
     val_fraction: 0.1
 
 preprocess:
-  size: 64
-  binarize: true
+  # Chosen by validation top-1 over sizes 32/48/64 x binarize yes/no (runs/sweep-*, see MODEL_CARD.md).
+  size: 48
+  binarize: false
   margin_ratio: 0.10
   border_ratio: 0.02
   polarity_threshold: 128
