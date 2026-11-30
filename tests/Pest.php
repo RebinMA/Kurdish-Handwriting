@@ -1,5 +1,8 @@
 <?php
 
+use App\Contracts\CharacterClassifier;
+use App\Recognition\FakeClassifier;
+use App\Recognition\Labels;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +50,16 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Swap the ONNX classifier for an in-memory fake and return it.
+ */
+function fakeClassifier(): FakeClassifier
+{
+    $classifier = new FakeClassifier(app(Labels::class));
+
+    app()->instance(CharacterClassifier::class, $classifier);
+
+    return $classifier;
 }
