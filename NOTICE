@@ -1,0 +1,24 @@
+Kurdish Handwritten Character Recognition
+Copyright 2026 Rebin (https://github.com/RebinMA)
+
+The code in this repository is licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+The model files in public/models (khcr-v2.onnx, labels.json, preprocess.json)
+and training/models/khcr-v2.keras were trained on the KHCR dataset:
+
+  Ahmed, R. M., Rashid, T. A., Fatah, P., Alsadoon, A., & Mirjalili, S. (2021).
+  An extensive dataset of handwritten central Kurdish isolated characters.
+  Data in Brief, 39, 107479. https://doi.org/10.1016/j.dib.2021.107479
+
+  Dataset: Mendeley Data, version 3, https://doi.org/10.17632/f8z9jts5nb.3,
+  licensed under CC BY 4.0. The dataset itself is not included here.
+
+The license of the model weights is set by the owner (see README).
+
+The Noto Naskh Arabic and Instrument Sans fonts are downloaded at build time
+and served by the app; both are licensed under the SIL Open Font License 1.1.
+The app icon renders the letter ک in Noto Naskh Arabic.
+
+ONNX Runtime (MIT License, Microsoft) runs the model on the server through
+ankane/onnxruntime (MIT License) and in the browser through onnxruntime-web.

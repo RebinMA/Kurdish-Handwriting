@@ -9,8 +9,34 @@ on:
 permissions:
   contents: read
 
+env:
+  ONNXRUNTIME_VERSION: '1.32.0'
+
 jobs:
-  ci:
+  python:
+    name: Python (preprocessing, splits, labels, export parity)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        run: python3 -m pip install --user uv==0.13.6
+
+      - name: Install dependencies
+        working-directory: training
+        run: uv sync --frozen --all-extras
+
+      # No training here: small synthetic fixtures, the committed splits and the golden vectors only.
+      - name: Run pytest
+        working-directory: training
+        run: uv run pytest -q
+
+  php:
+    name: PHP (Pint, PHPStan, Pest)
     runs-on: ubuntu-latest
 
     steps:
@@ -23,16 +49,67 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.5'
+          extensions: ffi, gd, exif, pdo_sqlite
+          ini-values: ffi.enable=true
           tools: composer:v2
           coverage: none
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22'
+          node-version: '24'
+
+      # The model is committed in public/models, so the "onnx" test group runs too.
+      - name: Install the ONNX Runtime shared library
+        run: |
+          python3 -m pip download --quiet --no-deps --only-binary=:all: --platform manylinux_2_28_x86_64 --python-version 3.12 "onnxruntime==${ONNXRUNTIME_VERSION}" -d /tmp/onnxruntime
+          unzip -j /tmp/onnxruntime/*.whl 'onnxruntime/capi/libonnxruntime.so*' -d /tmp/onnxruntime/lib
+          echo "HCR_ONNXRUNTIME_LIB=$(ls /tmp/onnxruntime/lib/libonnxruntime.so.*)" >> "$GITHUB_ENV"
 
       - name: Setup Application
         run: composer setup
 
       - name: Run CI Checks
         run: composer ci:check
+
+  js:
+    name: JavaScript (Vitest, Playwright)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: ffi, gd, exif, pdo_sqlite
+          ini-values: ffi.enable=true
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Install the ONNX Runtime shared library
+        run: |
+          python3 -m pip download --quiet --no-deps --only-binary=:all: --platform manylinux_2_28_x86_64 --python-version 3.12 "onnxruntime==${ONNXRUNTIME_VERSION}" -d /tmp/onnxruntime
+          unzip -j /tmp/onnxruntime/*.whl 'onnxruntime/capi/libonnxruntime.so*' -d /tmp/onnxruntime/lib
+          echo "HCR_ONNXRUNTIME_LIB=$(ls /tmp/onnxruntime/lib/libonnxruntime.so.*)" >> "$GITHUB_ENV"
+
+      - name: Setup Application
+        run: composer setup
+
+      - name: Run Vitest
+        run: npx vp test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright
+        run: npx playwright test

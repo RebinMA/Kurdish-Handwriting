@@ -1,0 +1,36 @@
+# Kurdish handwritten character recognition: the Laravel app with ONNX Runtime.
+#
+#   1. Put APP_KEY in .env (php artisan key:generate --show).
+#   2. docker compose up --build, then open http://localhost:8000
+
+services:
+  app:
+    build: .
+    image: kurdish-handwriting
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      LOG_CHANNEL: stderr
+      HCR_ONNXRUNTIME_LIB: /opt/onnxruntime/libonnxruntime.so
+    volumes:
+      - sqlite:/data
+    ports:
+      - "127.0.0.1:8000:8000"  # localhost only; put nginx/Caddy in front
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  sqlite:

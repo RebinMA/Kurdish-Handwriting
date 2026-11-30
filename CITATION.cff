@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata, and please also cite the KHCR dataset paper listed under references."
+title: "Kurdish Handwritten Character Recognition: Retrained Model, API and Offline Web Demo for Central Kurdish Isolated Characters"
+type: software
+authors:
+  - given-names: "Rebin M."
+    family-names: "Ahmed"
+    affiliation: "University of Kurdistan - Hawler"
+    orcid: "https://orcid.org/0000-0002-4213-8206"
+version: 2.0.0
+license: Apache-2.0
+repository-code: "https://github.com/RebinMA/Kurdish-Handwriting"
+# OWNER: add url (live demo) and date-released when the demo is public.
+keywords:
+  - handwriting recognition
+  - Kurdish
+  - Sorani
+  - Central Kurdish
+  - CNN
+  - ONNX
+  - Laravel
+references:
+  - type: article
+    title: "An extensive dataset of handwritten central Kurdish isolated characters"
+    authors:
+      - family-names: "Ahmed"
+        given-names: "Rebin M."
+      - family-names: "Rashid"
+        given-names: "Tarik A."
+      - family-names: "Fatah"
+        given-names: "Polla"
+      - family-names: "Alsadoon"
+        given-names: "Abeer"
+      - family-names: "Mirjalili"
+        given-names: "Seyedali"
+    journal: "Data in Brief"
+    volume: 39
+    start: 107479
+    year: 2021
+    doi: "10.1016/j.dib.2021.107479"
+  - type: dataset
+    title: "An extensive dataset of handwritten central Kurdish isolated characters"
+    authors:
+      - family-names: "Ahmed"
+        given-names: "Rebin M."
+      - family-names: "Rashid"
+        given-names: "Tarik A."
+      - family-names: "Fattah"
+        given-names: "Polla"
+    publisher:
+      name: "Mendeley Data"
+    version: "3"
+    doi: "10.17632/f8z9jts5nb.3"
+    license: CC-BY-4.0
