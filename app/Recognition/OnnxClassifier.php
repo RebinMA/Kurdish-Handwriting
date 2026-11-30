@@ -64,6 +64,19 @@ final class OnnxClassifier implements CharacterClassifier
     }
 
     /**
+     * Microsoft's macOS build (the onnxruntime Python wheel) starts telemetry through
+     * Apple's Network framework when the environment is created, which crashes or
+     * deadlocks in a forked PHP-FPM worker. The CLI and Linux are not affected.
+     */
+    public static function hangsUnderFpm(?string $libraryPath, string $osFamily, string $sapi): bool
+    {
+        return $osFamily === 'Darwin'
+            && $sapi === 'fpm-fcgi'
+            && $libraryPath !== null
+            && str_contains($libraryPath, 'onnxruntime/capi/');
+    }
+
+    /**
      * @throws ClassificationFailedException
      */
     private function model(): Model
@@ -78,6 +91,13 @@ final class OnnxClassifier implements CharacterClassifier
 
         if (! extension_loaded('ffi')) {
             throw new ClassificationFailedException('The PHP FFI extension is not loaded.');
+        }
+
+        if (self::hangsUnderFpm($this->libraryPath, PHP_OS_FAMILY, PHP_SAPI)) {
+            throw new ClassificationFailedException(
+                'The ONNX Runtime library from the Python wheel hangs or crashes in PHP-FPM workers on macOS. '
+                .'Install Homebrew\'s build (brew install onnxruntime) and set HCR_ONNXRUNTIME_LIB=/opt/homebrew/opt/onnxruntime/lib/libonnxruntime.dylib.',
+            );
         }
 
         if ($this->libraryPath !== null) {
