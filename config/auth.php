@@ -6,6 +6,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | User Accounts
+    |--------------------------------------------------------------------------
+    |
+    | Login, registration, password reset, two-factor, passkeys, the dashboard
+    | and the settings pages. Off by default: the public demo and the API
+    | need no accounts. When off, none of these routes are registered.
+    |
+    */
+
+    'enabled' => (bool) env('AUTH_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------
     |

@@ -20,7 +20,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Set both ways: the flag is static, so it would otherwise outlive a reboot of the app.
+        Fortify::$registersRoutes = (bool) config('auth.enabled');
     }
 
     /**

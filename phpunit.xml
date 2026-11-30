@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="HCR_API_ENABLED" value="true"/>
+        <env name="AUTH_ENABLED" value="true"/>
     </php>
 </phpunit>
