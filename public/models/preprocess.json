@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "params": {
+    "size": 48,
+    "binarize": true,
+    "margin_ratio": 0.1,
+    "border_ratio": 0.02,
+    "polarity_threshold": 128,
+    "min_ink_ratio": 0.01,
+    "min_contrast": 64.0,
+    "max_side": 1024,
+    "edge_component_ratio": 0.1
+  },
+  "input": {
+    "shape": [
+      1,
+      48,
+      48,
+      1
+    ],
+    "dtype": "float32",
+    "layout": "NHWC",
+    "name": "input"
+  },
+  "steps": [
+    {
+      "step": "decode",
+      "alpha": "composite over white: c = (c*a + 255*(255-a) + 127) // 255",
+      "exif_orientation": "apply"
+    },
+    {
+      "step": "grayscale",
+      "formula": "(299*R + 587*G + 114*B + 500) // 1000"
+    },
+    {
+      "step": "limit_size",
+      "max_side": 1024,
+      "method": "exact area resize to (floor(W*max_side/L), floor(H*max_side/L)) with L = max(W, H), each at least 1, rounded half up to uint8"
+    },
+    {
+      "step": "polarity",
+      "border_width": "max(1, floor(min(W, H) * border_ratio))",
+      "rule": "invert (g = 255 - g) if sum(border) < polarity_threshold * count(border)"
+    },
+    {
+      "step": "otsu",
+      "ink": "g <= t",
+      "blank": "no split found, or mean(background) - mean(ink) < min_contrast",
+      "binarize": true
+    },
+    {
+      "step": "edge_cleanup",
+      "connectivity": 8,
+      "rule": "remove a component if it has a pixel in the border frame and size < edge_component_ratio * total_ink; removed pixels become background and are not ink"
+    },
+    {
+      "step": "crop",
+      "min_ink_per_line": "max(1, floor(max(W, H) * min_ink_ratio))"
+    },
+    {
+      "step": "pad_square",
+      "margin": "floor(side * margin_ratio)",
+      "background": "255 if binarize else round_half_up(mean(border))",
+      "offset": "margin + (side - extent) // 2"
+    },
+    {
+      "step": "resize",
+      "method": "exact area: weight(i, j) = overlap([i*S, (i+1)*S), [j*N, (j+1)*N))"
+    },
+    {
+      "step": "scale",
+      "formula": "total / (S * S * 255)",
+      "dtype": "float32",
+      "blank_image": "all ones"
+    }
+  ],
+  "checksum": "sha256 of little-endian float32(round_half_up(total * 10000 / (S*S*255)) / 10000)"
+}
