@@ -10,16 +10,25 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/passkeys.js',
+                'resources/js/demo.js',
             ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Noto Naskh Arabic', {
+                    weights: [400, 600],
+                    subsets: ['arabic'],
+                }),
             ],
         }),
         tailwindcss(),
     ]),
+    test: {
+        include: ['tests/js/**/*.test.js'],
+        environment: 'node',
+    },
     server: {
         cors: true,
         watch: {
